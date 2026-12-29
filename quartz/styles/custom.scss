@@ -1,3 +1,621 @@
 @use "./variables.scss" as *;
 
-// put your custom CSS here!
+// Hide reading-time metadata and empty folder listing on /sahneler so the interactive stage stays clean
+body[data-slug="sahneler/index"],
+body[data-slug="sahneler"] {
+  .content-meta,
+  .page-listing,
+  .center > hr {
+    display: none;
+  }
+}
+
+.sahneler-app {
+  --kroki-canvas-bg: #fafaf7;
+  --kroki-floor-bg: #ffffff;
+  --kroki-wall: #2d2d2d;
+  --kroki-title: #2b2b2b;
+  --kroki-sub: #57534e;
+  --kroki-aud-fill: #e8e4f3;
+  --kroki-aud-stroke: #b7b1ca;
+  --kroki-aud-text: #5b5675;
+  --kroki-wood-light: #d8c3a5;
+  --kroki-wood-stroke: #786246;
+  --kroki-wood-back: #8c7656;
+  --kroki-sofa-main: #b58963;
+  --kroki-sofa-back: #6b4c35;
+  --kroki-yb-main: #63ab63;
+  --kroki-yb-back: #2e6b2e;
+  --kroki-furn-dark: #2e2419;
+  --kroki-furn-light: #ffffff;
+  --kroki-zone-fill: #f3f5f7;
+  --kroki-zone-stroke: #9aa6b2;
+  --kroki-zone-text: #475569;
+  --kroki-exit: #d94e1f;
+  --kroki-actor-ring: #ffffff;
+  --kroki-label-bg: rgba(255, 255, 255, 0.92);
+  --kroki-label-fg: #1f2937;
+
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+  margin-bottom: 2rem;
+}
+
+:root[saved-theme="dark"] .sahneler-app {
+  --kroki-canvas-bg: #1c1c20;
+  --kroki-floor-bg: #25252b;
+  --kroki-wall: #e4e4e7;
+  --kroki-title: #f4f4f5;
+  --kroki-sub: #a1a1aa;
+  --kroki-aud-fill: #2f2c3d;
+  --kroki-aud-stroke: #524c69;
+  --kroki-aud-text: #c7c1de;
+  --kroki-wood-light: #c8b294;
+  --kroki-wood-stroke: #6b573d;
+  --kroki-wood-back: #7e684b;
+  --kroki-sofa-main: #a87d59;
+  --kroki-sofa-back: #5e422d;
+  --kroki-yb-main: #4e9452;
+  --kroki-yb-back: #265929;
+  --kroki-furn-dark: #2b2116;
+  --kroki-furn-light: #ffffff;
+  --kroki-zone-fill: #2e323b;
+  --kroki-zone-stroke: #7c8798;
+  --kroki-zone-text: #cbd5e1;
+  --kroki-exit: #ef6c3e;
+  --kroki-actor-ring: #1c1c20;
+  --kroki-label-bg: rgba(24, 24, 27, 0.9);
+  --kroki-label-fg: #f4f4f5;
+}
+
+.sahneler-loading,
+.sahneler-error {
+  padding: 1rem 1.1rem;
+  border-radius: 10px;
+  border: 1px solid var(--lightgray);
+  background-color: var(--highlight);
+  color: var(--darkgray);
+  font-size: 0.95rem;
+}
+
+// 1. Top Scene Selector
+.sahneler-topbar {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.sahneler-select-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.sahneler-select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 2rem 0.5rem 0.8rem;
+  font-family: var(--headerFont);
+  font-size: 16px; // Prevents iOS Safari zoom on tap
+  font-weight: 600;
+  color: var(--dark);
+  background-color: var(--light);
+  border: 1.5px solid var(--lightgray);
+  border-radius: 10px;
+  cursor: pointer;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--darkgray) 50%),
+    linear-gradient(135deg, var(--darkgray) 50%, transparent 50%);
+  background-position:
+    calc(100% - 17px) 50%,
+    calc(100% - 11px) 50%;
+  background-size:
+    6px 6px,
+    6px 6px;
+  background-repeat: no-repeat;
+  transition: border-color 0.15s ease;
+
+  &:focus {
+    outline: none;
+    border-color: var(--secondary);
+  }
+}
+
+.sahneler-nav-btn {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--lightgray);
+  border-radius: 10px;
+  background-color: var(--light);
+  color: var(--dark);
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    opacity 0.15s ease;
+
+  &:hover:not(:disabled) {
+    border-color: var(--secondary);
+    background-color: var(--highlight);
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+}
+
+// 2. Character Filter Pills
+.sahneler-char-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.sahneler-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 34px;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--lightgray);
+  background-color: var(--light);
+  color: var(--dark);
+  font-family: var(--bodyFont);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    opacity 0.2s ease,
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    transform 0.1s ease;
+
+  &:hover {
+    border-color: var(--secondary);
+  }
+
+  &.is-active {
+    border-color: var(--dark);
+    background-color: var(--highlight);
+    box-shadow: 0 0 0 1px var(--dark);
+  }
+
+  &.is-dimmed {
+    opacity: 0.35;
+  }
+}
+
+.sahneler-pill-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+// 3. Stage SVG Card & Vector Kroki
+.sahneler-stage-card {
+  width: 100%;
+  border-radius: 14px;
+  border: 1px solid var(--lightgray);
+  overflow: hidden;
+  background-color: var(--kroki-canvas-bg);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.sahne-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  .kroki-canvas-bg {
+    fill: var(--kroki-canvas-bg);
+  }
+
+  .kroki-header-title {
+    fill: var(--kroki-title);
+    font-family: var(--headerFont);
+    font-size: 15.5px;
+    font-weight: 700;
+  }
+
+  .kroki-header-sub {
+    fill: var(--kroki-sub);
+    font-family: var(--bodyFont);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+
+  .kroki-seyirci-rect {
+    fill: var(--kroki-aud-fill);
+    stroke: var(--kroki-aud-stroke);
+    stroke-width: 1.6px;
+  }
+
+  .kroki-seyirci-text {
+    fill: var(--kroki-aud-text);
+    font-family: var(--headerFont);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .kroki-stage-floor {
+    fill: var(--kroki-floor-bg);
+  }
+
+  .kroki-wall {
+    stroke: var(--kroki-wall);
+    stroke-width: 4px;
+    stroke-linecap: square;
+    stroke-linejoin: miter;
+  }
+
+  .kroki-wood-light {
+    fill: var(--kroki-wood-light);
+    stroke: var(--kroki-wood-stroke);
+    stroke-width: 1.8px;
+  }
+
+  .kroki-wood-back {
+    fill: var(--kroki-wood-back);
+  }
+
+  .kroki-sofa-main {
+    fill: var(--kroki-sofa-main);
+    stroke: var(--kroki-sofa-back);
+    stroke-width: 1.8px;
+  }
+
+  .kroki-sofa-back {
+    fill: var(--kroki-sofa-back);
+  }
+
+  .kroki-yb-main {
+    fill: var(--kroki-yb-main);
+    stroke: var(--kroki-yb-back);
+    stroke-width: 1.8px;
+  }
+
+  .kroki-yb-back {
+    fill: var(--kroki-yb-back);
+  }
+
+  .kroki-furn-text-dark {
+    fill: var(--kroki-furn-dark);
+    font-family: var(--headerFont);
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  .kroki-furn-text-light {
+    fill: var(--kroki-furn-light);
+    font-family: var(--headerFont);
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+
+  .kroki-furn-text-sm {
+    font-size: 11px;
+  }
+
+  .kroki-zone-circle {
+    fill: var(--kroki-zone-fill);
+    stroke: var(--kroki-zone-stroke);
+    stroke-width: 1.6px;
+    stroke-dasharray: 4 3;
+  }
+
+  .kroki-zone-text {
+    fill: var(--kroki-zone-text);
+    font-family: var(--headerFont);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .kroki-exit-line {
+    stroke: var(--kroki-exit);
+    stroke-width: 3.5px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .kroki-exit-head {
+    fill: var(--kroki-exit);
+  }
+
+  .kroki-exit-text {
+    fill: var(--kroki-exit);
+    font-family: var(--headerFont);
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+
+  .kroki-move-arrow {
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+
+    &.is-dimmed {
+      opacity: 0.25;
+    }
+  }
+
+  .kroki-actor-node {
+    cursor: pointer;
+    transition:
+      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.25s ease;
+    will-change: transform, opacity;
+
+    &.no-transition {
+      transition: none !important;
+    }
+
+    &.is-hidden {
+      opacity: 0 !important;
+      pointer-events: none;
+    }
+
+    &.is-dimmed {
+      opacity: 0.25;
+    }
+
+    .kroki-actor-focus {
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    &.is-selected .kroki-actor-focus {
+      opacity: 0.95;
+    }
+  }
+
+  .kroki-actor-circle {
+    stroke: var(--kroki-actor-ring);
+    stroke-width: 2.5px;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.22));
+  }
+
+  .kroki-actor-initials {
+    fill: #ffffff;
+    font-family: var(--headerFont);
+    font-size: 11px;
+    font-weight: 800;
+    pointer-events: none;
+  }
+
+  .kroki-actor-name {
+    fill: var(--kroki-label-fg);
+    stroke: var(--kroki-label-bg);
+    stroke-width: 4px;
+    paint-order: stroke;
+    stroke-linejoin: round;
+    font-family: var(--bodyFont);
+    font-size: 11.5px;
+    font-weight: 700;
+    pointer-events: none;
+  }
+}
+
+// 4. Step / Action Touch Buttons
+.sahneler-steps-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+
+  &[hidden] {
+    display: none !important;
+  }
+}
+
+.sahneler-step-btn {
+  flex: 1 1 auto;
+  min-height: 40px;
+  padding: 0.45rem 0.85rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--lightgray);
+  background-color: var(--light);
+  color: var(--dark);
+  font-family: var(--headerFont);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+
+  &:hover {
+    border-color: var(--secondary);
+  }
+
+  &.is-active {
+    background-color: var(--secondary);
+    border-color: var(--secondary);
+    color: #ffffff;
+  }
+}
+
+// 5. Share Buttons (WhatsApp & PNG)
+.sahneler-share-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+
+  @media all and (max-width: 420px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sahneler-share-btn {
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--lightgray);
+  background-color: var(--light);
+  color: var(--dark);
+  font-family: var(--headerFont);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    border-color: var(--secondary);
+    background-color: var(--highlight);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+
+  &.is-success {
+    border-color: #1f7a5c;
+    color: #1f7a5c;
+  }
+}
+
+:root[saved-theme="dark"] .sahneler-share-btn.is-success {
+  border-color: #4ade80;
+  color: #4ade80;
+}
+
+// 6. Bottom Text Details (Notes & Plain Turkish Action List)
+.sahneler-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.sahneler-note-card,
+.sahneler-action-card {
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--lightgray);
+  background-color: var(--light);
+}
+
+.sahneler-note-card {
+  border-left: 4px solid var(--secondary);
+  background-color: var(--highlight);
+}
+
+.sahneler-card-label {
+  font-family: var(--headerFont);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--secondary);
+  margin-bottom: 0.35rem;
+}
+
+.sahneler-sub-label {
+  font-family: var(--headerFont);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--gray);
+  margin-top: 0.75rem;
+  margin-bottom: 0.3rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--lightgray);
+}
+
+.sahneler-note-text,
+.sahneler-step-note {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--darkgray);
+}
+
+.sahneler-step-note {
+  margin-bottom: 0.5rem;
+}
+
+.sahneler-action-list,
+.sahneler-placement-list {
+  list-style: none;
+  margin: 0.35rem 0 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.sahneler-placement-list.is-compact {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 0.3rem 0.75rem;
+}
+
+.sahneler-action-item,
+.sahneler-placement-item {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: var(--darkgray);
+  transition: opacity 0.2s ease;
+
+  &.is-dimmed {
+    opacity: 0.3;
+  }
+}
+
+.sahneler-inline-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 0.25rem;
+  flex-shrink: 0;
+  transform: translateY(-1px);
+}
+
+.sahneler-route {
+  font-family: var(--codeFont);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--dark);
+  background-color: var(--highlight);
+  padding: 0.05rem 0.35rem;
+  border-radius: 4px;
+}
+
+.sahneler-action-extra {
+  color: var(--darkgray);
+}

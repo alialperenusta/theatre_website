@@ -1,0 +1,123 @@
+{
+  "karakterler": {
+    "Müge": { "kisa": "MG", "renk": "#c84b31" },
+    "Metehan": { "kisa": "MT", "renk": "#28597a" },
+    "Pınar": { "kisa": "PN", "renk": "#8e44ad" },
+    "Zeyno": { "kisa": "ZY", "renk": "#d97706" },
+    "Şafak": { "kisa": "ŞF", "renk": "#1f7a5c" },
+    "İsmail": { "kisa": "İS", "renk": "#475569" },
+    "Sezin": { "kisa": "SZ", "renk": "#be185d" }
+  },
+  "sahneler": [
+    {
+      "id": "sahne-1",
+      "etiket": "SAHNE 1",
+      "baslik": "Ön Oyun ve Açılış",
+      "not": "Oyunu gergin açmayalım; ön oyunda doğal sohbet enerjisi olsun. Seyirci akslarını kapatmamaya dikkat.",
+      "adimlar": [
+        {
+          "baslik": "Açılış",
+          "not": "Salonda başlangıç yerleşimi; müzik kısık seviyede.",
+          "yerlesim": {
+            "Müge": { "yer": "KOL-sol", "durum": "oturur" },
+            "Zeyno": { "yer": "KOL-sağ", "durum": "oturur" },
+            "Metehan": { "yer": "B1", "durum": "ayakta" },
+            "İsmail": { "yer": "BAR", "durum": "ayakta" },
+            "Pınar": { "yer": "YB-orta", "durum": "oturur" },
+            "Şafak": { "yer": "SND", "durum": "oturur" }
+          }
+        },
+        {
+          "baslik": "İçki servisi",
+          "tetikleyici": "Pınar içecek tazelemeye kalkar",
+          "hareketler": [
+            { "karakter": "Pınar", "hedef": "Ç-İÇ", "durum": "ayakta", "not": "mutfağa gider" },
+            {
+              "karakter": "Metehan",
+              "hedef": "SHP",
+              "durum": "ayakta",
+              "not": "sehpadan bardak alır"
+            }
+          ]
+        },
+        {
+          "baslik": "Bahçeye çıkış",
+          "tetikleyici": "'Albay babamız çıksın' repliği",
+          "hareketler": [
+            { "karakter": "Metehan", "hedef": "Ç-BAH", "durum": "ayakta", "not": "bahçeye çıkar" },
+            {
+              "karakter": "Zeyno",
+              "hedef": "Ç-BAH",
+              "durum": "ayakta",
+              "not": "Metehan'la birlikte çıkar"
+            },
+            {
+              "karakter": "Pınar",
+              "hedef": "B2",
+              "durum": "ayakta",
+              "not": "içeriden dönüp dışarı bakar"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sahne-2",
+      "etiket": "SAHNE 2",
+      "baslik": "21 Haziran Sorgusu (Sabit Dizilim)",
+      "not": "Sıcağı herkes aynı anda oynamasın; en yoğun Şafak'ta görünsün. Zeyno kamerayı kullanabilir.",
+      "adimlar": [
+        {
+          "baslik": "Dizilim",
+          "yerlesim": {
+            "Pınar": { "yer": "KOL-sol", "durum": "oturur" },
+            "Metehan": { "yer": "KOL-orta", "durum": "oturur" },
+            "Müge": { "yer": "KOL-sağ", "durum": "oturur" },
+            "Şafak": { "yer": "YB-orta", "durum": "oturur" },
+            "Zeyno": { "yer": "SB-üst", "durum": "ayakta" },
+            "İsmail": { "yer": "SLB", "durum": "oturur" }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sahne-3",
+      "etiket": "SAHNE 3",
+      "baslik": "2. Perde — Tartışma Sonrası",
+      "not": "Müge kavgadan sonra bardağı İsmail'e verir. Metehan Zeyno konuşurken repliği bölmeden dinler.",
+      "adimlar": [
+        {
+          "baslik": "Açılış",
+          "yerlesim": {
+            "Müge": { "yer": "B1", "durum": "ayakta" },
+            "İsmail": { "yer": "BAR", "durum": "ayakta" },
+            "Pınar": { "yer": "SHP", "durum": "ayakta" },
+            "Metehan": { "yer": "YB-sol", "durum": "oturur" },
+            "Zeyno": { "yer": "B2", "durum": "ayakta" },
+            "Şafak": { "yer": "SND", "durum": "oturur" },
+            "Sezin": { "yer": "SLB-üst", "durum": "oturur" }
+          }
+        },
+        {
+          "baslik": "Tartışma ve çıkış",
+          "tetikleyici": "Pınar İsmail'le tartıştıktan sonra",
+          "hareketler": [
+            {
+              "karakter": "Müge",
+              "hedef": "BAR",
+              "durum": "ayakta",
+              "not": "bardağı İsmail'e verir"
+            },
+            {
+              "karakter": "Pınar",
+              "hedef": "Ç-BAH",
+              "durum": "ayakta",
+              "not": "hızla bahçeye çıkar"
+            },
+            { "karakter": "Zeyno", "hedef": "YB-sağ", "durum": "ayakta", "not": "Metehan'a döner" }
+          ]
+        }
+      ]
+    }
+  ]
+}
