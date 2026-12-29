@@ -26,6 +26,7 @@ export default (() => {
     const path = url.pathname as FullSlug
     const baseDir = fileData.slug === "404" ? path : pathToRoot(fileData.slug!)
     const iconPath = joinSegments(baseDir, "static/icon.png")
+    const manifestPath = joinSegments(baseDir, "static/manifest.webmanifest")
 
     // Url of current page
     const socialUrl =
@@ -90,6 +91,10 @@ export default (() => {
         )}
 
         <link rel="icon" href={iconPath} />
+        <link rel="apple-touch-icon" href={iconPath} />
+        <link rel="manifest" href={manifestPath} />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="theme-color" content="#284b63" />
         <meta name="description" content={description} />
         <meta name="generator" content="Quartz" />
 

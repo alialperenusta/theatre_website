@@ -8,6 +8,8 @@ import spaRouterScript from "../../components/scripts/spa.inline"
 import popoverScript from "../../components/scripts/popover.inline"
 // @ts-ignore
 import sahnelerScript from "../../components/scripts/sahneler.inline"
+// @ts-ignore
+import provaEnhancementsScript from "../../components/scripts/prova-enhancements.inline"
 import baseStyles from "../../styles/base.scss"
 import customStyles from "../../styles/custom.scss"
 import popoverStyle from "../../components/styles/popover.scss"
@@ -260,8 +262,9 @@ function addGlobalPageResources(ctx: BuildCtx, componentResources: ComponentReso
     `)
   }
 
-  // interactive stage diagrams (/sahneler)
+  // interactive stage diagrams (/sahneler) and mobile rehearsal enhancements
   componentResources.afterDOMLoaded.push(sahnelerScript)
+  componentResources.afterDOMLoaded.push(provaEnhancementsScript)
 
   if (cfg.enableSPA) {
     componentResources.afterDOMLoaded.push(spaRouterScript)
